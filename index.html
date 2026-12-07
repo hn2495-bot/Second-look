@@ -170,6 +170,7 @@ button{font:inherit;cursor:pointer}button:focus-visible,a:focus-visible,input:fo
 .sheet{width:min(460px,100%);background:var(--card);border-radius:20px 20px 0 0;padding:20px;display:grid;gap:14px;max-height:92vh;overflow-y:auto;overflow-x:hidden;animation:up .25s ease-out}
 @keyframes up{from{transform:translateY(40px);opacity:0}}
 .tf{display:grid;grid-template-columns:1fr 1fr;gap:12px}.tf button{min-height:52px;border:1px solid var(--ink);border-radius:12px;background:var(--card);color:var(--ink);font-weight:600}
+.net{width:100%;height:auto;display:block;contain:paint}.net .nd{animation:dotin .35s calc(var(--n)*22ms) both;transform-box:fill-box;transform-origin:center}.net .eg{stroke-dasharray:var(--l);stroke-dashoffset:var(--l);animation:draw .6s calc(900ms + var(--n)*25ms) forwards}@keyframes draw{to{stroke-dashoffset:0}}@media (prefers-reduced-motion:reduce){.net .nd,.net .eg{animation:none;stroke-dashoffset:0}}
 .dots{display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:4px;padding:4px;contain:paint}.dots i{aspect-ratio:1;border-radius:50%;background:var(--line);animation:dotin .3s calc(var(--n)*8ms) both}.dots i.y{animation:dotin .3s calc(var(--n)*8ms) both,fill .45s calc(700ms + var(--k)*28ms) both}
 @keyframes dotin{from{transform:scale(0);opacity:0}}
 @keyframes fill{0%{background:var(--line);transform:scale(1)}60%{background:var(--ak);transform:scale(1.45)}100%{background:var(--ak);transform:scale(1)}}
@@ -184,23 +185,23 @@ button{font:inherit;cursor:pointer}button:focus-visible,a:focus-visible,input:fo
 <script>
 {
 const ARTICLES=[
- {id:'a1',about:'D',outlet:'The Liberty Wire',side:'About Democrats',head:'Democrats Are Trying to Steal the Next Election',dek:'Party insiders are already drawing up their playbook.',
+ {id:'a1',stmt:"Is it OK to ignore an election result if your party loses?",both:{D:15,R:16},about:'D',outlet:'The Liberty Wire',side:'About Democrats',head:'Democrats Are Trying to Steal the Next Election',dek:'Party insiders are already drawing up their playbook.',
   p:['With the next election approaching, the stakes could not be higher, and the other side knows it.','{C} Voters need to understand what they are up against before it is too late.','Officials in several states are already preparing for close races and long counts.'],
   claim:'Make no mistake: Democrats will do whatever it takes to win, even overturn the vote.',
   q:"Most Democratic voters say it's OK to ignore an election result if their party loses.",truth:false,share:15,group:'Democratic voters',said:"said it's OK to ignore the result"},
- {id:'a2',about:'R',outlet:'The Daily Ledger',side:'About Republicans',head:'Republicans Are Plotting to End Democracy',dek:'A warning about what the next four years could bring.',
+ {id:'a2',stmt:"Is it OK to ignore an election result if your party loses?",both:{D:16,R:15},about:'R',outlet:'The Daily Ledger',side:'About Republicans',head:'Republicans Are Plotting to End Democracy',dek:'A warning about what the next four years could bring.',
   p:['The signs are everywhere, and they point in one direction.','{C} If voters stay home, they may not get another chance.','Advocates on both sides are urging people to check their registration early.'],
   claim:'Make no mistake: Republicans will do whatever it takes to hold power, even overturn the vote.',
   q:"Most Republican voters say it's OK to ignore an election result if their party loses.",truth:false,share:15,group:'Republican voters',said:"said it's OK to ignore the result"},
- {id:'a3',about:'R',outlet:'Metro 24 News',side:'About Republicans',head:'The Right Wants to Silence Its Opponents',dek:'From campuses to town halls, the pressure is building.',
+ {id:'a3',stmt:"Should the other party's rallies be banned?",both:{D:11,R:12},about:'R',outlet:'Metro 24 News',side:'About Republicans',head:'The Right Wants to Silence Its Opponents',dek:'From campuses to town halls, the pressure is building.',
   p:['Free assembly has always been a cornerstone of American politics.','{C} Critics say the trend should alarm anyone who values open debate.','Local organizers report a busy season of rallies on both sides.'],
   claim:'Republicans want to shut down the other side’s rallies.',
   q:'Most Republican voters support banning Democratic rallies.',truth:false,share:12,group:'Republican voters',said:'said they support a ban'},
- {id:'a4',about:'D',outlet:'The Liberty Wire',side:'About Democrats',head:'The Left Has Given Up on Fair Elections',dek:'Why trust in the system is collapsing.',
+ {id:'a4',stmt:"Does accepting election results matter, even when your side loses?",both:{D:84,R:82},about:'D',outlet:'The Liberty Wire',side:'About Democrats',head:'The Left Has Given Up on Fair Elections',dek:'Why trust in the system is collapsing.',
   p:['Every election season brings new fights over the rules.','{C} The question is what that means for the rest of us.','Election officials say they are hiring and training more poll workers this year.'],
   claim:'Democrats don’t care about fair elections anymore.',
   q:'Most Democratic voters say accepting election results matters, even when their side loses.',truth:true,share:84,group:'Democratic voters',said:'said accepting results matters'},
- {id:'a5',about:'R',outlet:'The Daily Ledger',side:'About Republicans',head:'Is the GOP Done With Democracy?',dek:'A party at a crossroads.',
+ {id:'a5',stmt:"Does accepting election results matter, even when your side loses?",both:{D:84,R:82},about:'R',outlet:'The Daily Ledger',side:'About Republicans',head:'Is the GOP Done With Democracy?',dek:'A party at a crossroads.',
   p:['Political parties change, sometimes faster than voters expect.','{C} Some longtime members say they no longer recognize it.','Pollsters say voters on both sides rank democracy among their top concerns.'],
   claim:'Republicans have given up on democracy.',
   q:'Most Republican voters say accepting election results matters, even when their side loses.',truth:true,share:82,group:'Republican voters',said:'said accepting results matters'}
@@ -343,18 +344,42 @@ function answer(v){
   const after=stage();
   const dots=Array.from({length:100},(_,i)=>`<i class="${i<a.share?'y':''}" style="--n:${i};--k:${i}"></i>`).join('');
   $('sheet').innerHTML=`<div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><div style="font:700 22px 'Space Grotesk';color:${correct?'var(--ok)':'var(--akd)'}">${correct?'You got it.':'Not quite.'}</div><div style="font-weight:600;color:var(--dem)">${gain?'+'+gain+' pts':''}</div></div>
-  <div class="small">Out of every 100 ${a.group}, <b id="count">0</b> ${a.said}:</div>
-  <div class="dots" role="img" aria-label="${a.share} of 100 dots highlighted">${dots}</div>
+  <div class="small">Out of every 100 ${a.group}, <b>${a.share}</b> ${a.said}. Here is how <b>both</b> parties answered:</div>
+  <div style="font:600 14px/1.35 'Space Grotesk'">Survey question to both parties: “${a.stmt}”</div>
+  ${netMap(a)}
+  <div class="muted" style="font-size:12px">Filled = yes · hollow = no · 1 dot = 5 voters · <span style="color:var(--ok)">green lines = same answer across parties</span></div>
+  <div class="small" style="font-weight:600">${Math.abs(a.both.D-a.both.R)<=5?'The two parties answer almost the same way.':'The parties differ here.'}</div>
   <div class="muted" style="font-size:12px">Illustrative numbers. A real version would show a representative survey from a polling partner.</div>
   <div class="small">In research, partisans on both sides overestimate how willing the other side is to break democratic rules, and correcting that belief lowers their own willingness to do so (Braley et al.).</div>
   ${after>before?`<div class="grew">${esc(S.name||'Kibo')} grew: ${STAGES[before][0]} → ${STAGES[after][0]}</div>`:''}
   <div class="tf"><button data-close>Keep reading</button><button data-home style="background:var(--ink);color:var(--card)">Where do I stand?</button></div>`;
   $('claim')&&$('claim').style.setProperty('--p',1);
-  const cnt=$('count'),still=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if(still){cnt.textContent=a.share}else{
-    const t0=performance.now()+700,dur=a.share*28+300;
-    const tick=t=>{const p=Math.max(0,Math.min((t-t0)/dur,1));cnt.textContent=Math.round(p*a.share);if(p<1&&document.body.contains(cnt))requestAnimationFrame(tick)};
+  const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  for(const cnt of $('sheet').querySelectorAll('.cnt')){const to=+cnt.dataset.to;
+    if(still){cnt.textContent=to;continue}
+    const t0=performance.now()+500,dur=1200;
+    const tick=t=>{const p=Math.max(0,Math.min((t-t0)/dur,1));cnt.textContent=Math.round(p*to);if(p<1&&document.body.contains(cnt))requestAnimationFrame(tick)};
     requestAnimationFrame(tick)}
+}
+function netMap(a){
+  const W=340,H=226,N=20,GA=Math.PI*(3-Math.sqrt(5));let nodes=[],edges='';
+  for(const [p,sgn] of [['D',-1],['R',1]]){
+    const cx=170+sgn*86,cy=100,yes=Math.round(a.both[p]/5),pts=[];
+    for(let i=0;i<N;i++){const r=54*Math.sqrt((i+.5)/N),t=i*GA;pts.push([cx+r*Math.cos(t),cy+r*Math.sin(t)])}
+    pts.sort((u,v)=>(u[0]-v[0])*sgn);
+    const maj=yes>=N/2,k=maj?yes:N-yes;
+    pts.forEach((q,i)=>{const inner=i<k;nodes.push({p,x:q[0],y:q[1],yes:maj?inner:!inner,maj:inner})});
+  }
+  const near=(n,pool,k)=>pool.filter(m=>m!==n).map(m=>[m,Math.hypot(m.x-n.x,m.y-n.y)]).sort((u,v)=>u[1]-v[1]).slice(0,k).map(z=>z[0]);
+  let e=0;const seen=new Set(),line=(u,v,col,w,op)=>{const key=[nodes.indexOf(u),nodes.indexOf(v)].sort((x,y)=>x-y).join();if(seen.has(key))return;seen.add(key);
+    const l=Math.hypot(u.x-v.x,u.y-v.y).toFixed(1);edges+=`<line class="eg" x1="${u.x.toFixed(1)}" y1="${u.y.toFixed(1)}" x2="${v.x.toFixed(1)}" y2="${v.y.toFixed(1)}" stroke="${col}" stroke-width="${w}" opacity="${op}" style="--l:${l};--n:${e++}"/>`};
+  for(const n of nodes){for(const m of near(n,nodes.filter(z=>z.p===n.p&&z.yes===n.yes),2))line(n,m,n.yes?`var(--${n.p==='D'?'dem':'rep'})`:'var(--mute)',1,.35)}
+  const bD=nodes.filter(n=>n.p==='D'&&n.maj).sort((u,v)=>v.x-u.x).slice(0,7),bR=nodes.filter(n=>n.p==='R'&&n.maj).sort((u,v)=>u.x-v.x).slice(0,7);
+  bD.forEach(u=>{const v=bR.reduce((b,m)=>Math.abs(m.y-u.y)<Math.abs(b.y-u.y)?m:b);line(u,v,'var(--ok)',1.5,.6)});
+  const dots=nodes.map((n,i)=>{const c=n.p==='D'?'var(--dem)':'var(--rep)';
+    return `<circle class="nd" cx="${n.x.toFixed(1)}" cy="${n.y.toFixed(1)}" r="6.5" fill="${n.yes?c:'var(--card)'}" stroke="${n.yes?c:'var(--mute)'}" stroke-width="1.6" style="--n:${i}"/>`}).join('');
+  const lab=(x,p,name)=>`<text x="${x}" y="190" text-anchor="middle" font-size="12" font-weight="700" fill="var(--${p==='D'?'dem':'rep'})">${name}</text>${a.about===p?`<text x="${x}" y="176" text-anchor="middle" font-size="10" font-weight="600" fill="var(--mute)">the post was about them</text>`:''}<text x="${x}" y="208" text-anchor="middle" font-size="12" fill="var(--ink)"><tspan font-weight="700" class="cnt" data-to="${a.both[p]}">0</tspan> of 100 say yes</text>`;
+  return `<svg class="net" viewBox="0 0 ${W} ${H}" role="img" aria-label="Opinion map: ${a.both.D} of 100 Democratic voters and ${a.both.R} of 100 Republican voters say yes"><text x="170" y="22" text-anchor="middle" font-size="11" font-weight="600" fill="var(--ok)">common ground</text>${edges}${dots}${lab(88,'D','Democrats')}${lab(252,'R','Republicans')}</svg>`;
 }
 function closeSheet(){$('sheetbg').classList.remove('on')}
 
@@ -400,15 +425,13 @@ function drawMap(){
   out+=`<text x="10" y="16" font-size="11" font-weight="600" fill="var(--mute)">↑ Reads the other side accurately</text><text x="10" y="${H-8}" font-size="11" font-weight="600" fill="var(--dem)">← Leans Democratic</text><text x="${W-10}" y="${H-8}" text-anchor="end" font-size="11" font-weight="600" fill="var(--rep)">Leans Republican →</text>`;
   for(let i=0;i<28;i++){const side=i%2?1:-1,rnd=k=>{const x=Math.sin(i*12.9898+k*78.233)*43758.5453;return x-Math.floor(x)},r1=rnd(1),r2=rnd(2);
     out+=`<circle cx="${X(side*(1.2+r1*1.6))}" cy="${H*0.58+r2*H*0.26}" r="4.5" fill="${side<0?'var(--dem)':'var(--rep)'}" opacity=".35"/>`}
-  if(S.answers.length<MAPMIN){
-    out+=`<rect x="${W/2-130}" y="${H*0.4}" width="260" height="46" rx="10" fill="var(--card)" stroke="var(--line)"/><text x="${W/2}" y="${H*0.4+20}" text-anchor="middle" font-size="13" font-weight="600" fill="var(--ink)">Take ${MAPMIN} second looks to place ${esc(S.name||'Kibo')}</text><text x="${W/2}" y="${H*0.4+36}" text-anchor="middle" font-size="12" fill="var(--mute)">${S.answers.length} of ${MAPMIN} so far</text>`;
-    s.innerHTML=out;return}
   const self=S.lean===null?0:S.lean,K0=2;let run=0,sig=0;
   const pts=S.answers.map((a,i)=>{run+=a.correct?1:0;const art=ARTICLES.find(x=>x.id===a.id);if(!a.correct&&art)sig+=art.about==='D'?3:-3;
     return [X(Math.max(-3,Math.min(3,(self*K0+sig)/(K0+i+1)))),Y(run/(i+1))]});
-  const sx=X(self),sy=Y(null),[cx,cy]=pts[pts.length-1];
+  const sx=X(self),sy=Y(null),[cx,cy]=pts.length?pts[pts.length-1]:[sx,sy],n0=S.answers.length;
+  if(n0<MAPMIN)out+=`<text x="${W/2}" y="${H*0.4}" text-anchor="middle" font-size="12" fill="var(--mute)">${n0===0?'Answer a second look to start moving':'Early estimate · '+n0+' of '+MAPMIN+' second looks'}</text>`;
   out+=`<polyline points="${[[sx,sy],...pts].map(p=>p.join(',')).join(' ')}" fill="none" stroke="var(--ak)" stroke-width="2" stroke-dasharray="3 4"/>`;
-  out+=`<svg x="${sx-14}" y="${sy-14}" width="28" height="28" viewBox="-4 -2 108 104" opacity=".75">${faceG(0)}</svg><text x="${sx}" y="${sy+26}" text-anchor="middle" font-size="11" font-weight="600" fill="var(--mute)">You said</text>`;
+  const ox=n0?0:-30;out+=`<svg x="${sx-14+ox}" y="${sy-14}" width="28" height="28" viewBox="-4 -2 108 104" opacity=".75">${faceG(0)}</svg><text x="${sx+ox}" y="${sy+26}" text-anchor="middle" font-size="11" font-weight="600" fill="var(--mute)">You said</text>`;
   out+=`<svg x="${cx-21}" y="${cy-22}" width="42" height="42" viewBox="-4 -2 108 104">${faceG(stage())}${headAcc(S.acc)}</svg><text x="${cx+(cx>W*0.7?-26:26)}" y="${cy+4}" text-anchor="${cx>W*0.7?'end':'start'}" font-size="12" font-weight="700" fill="var(--akd)">${esc(S.name||'Kibo')} now</text>`;
   s.innerHTML=out;
 }
