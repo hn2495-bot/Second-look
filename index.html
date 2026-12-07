@@ -15,6 +15,7 @@
 :root{color-scheme:light dark;--bg:light-dark(#f4ede3,#17120e);--card:light-dark(#fffdf9,#221b16);--ink:light-dark(#1e1a16,#f3ece4);--mute:light-dark(#5f554b,#bcae9f);--line:light-dark(#e4d9cb,#3a3029);--ak:#d9772e;--akd:light-dark(#8a3b12,#f0a66b);--soft:light-dark(#fbe7d4,#3b2414);--dem:light-dark(#2f5bd3,#8aa8ff);--rep:light-dark(#b8431a,#ff9b6e);--ok:light-dark(#0f6e56,#5fd3ac)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+html{scrollbar-gutter:stable}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;line-height:1.1;text-wrap:balance;margin:0}
 button{font:inherit;cursor:pointer}button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--ak);outline-offset:2px}
@@ -130,18 +131,32 @@ button{font:inherit;cursor:pointer}button:focus-visible,a:focus-visible,input:fo
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center}
 .stats div{background:var(--bg);border-radius:12px;padding:10px 4px}.stats b{display:block;font:700 22px "Space Grotesk"}
 .fig{position:relative;height:300px;border-radius:12px;background:var(--bg)}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.ward{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.ward button{min-height:72px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font-size:12px;font-weight:600;display:grid;place-items:center;gap:4px;padding:6px 4px;text-align:center;line-height:1.2}
+.ward button[aria-pressed=true]{border:2px solid var(--ak);background:var(--soft)}.ward button:disabled{opacity:.55;cursor:default;font-weight:500}
+.ward i{width:18px;height:18px;border-radius:50%;display:block}.demo{border-style:dashed}
+.edit{min-height:32px;border:1px solid var(--line);border-radius:999px;background:var(--bg);color:var(--ink);font-size:13px;font-weight:600;padding:2px 12px}
+.sw{display:flex;flex-wrap:wrap;gap:10px}.sw button{width:44px;height:44px;border-radius:50%;border:3px solid var(--card);box-shadow:0 0 0 1px var(--line)}.sw button[aria-pressed=true]{box-shadow:0 0 0 3px var(--ak)}
 .chips{display:flex;flex-wrap:wrap;gap:8px}.chips span{font-size:12px;font-weight:500;border:1px solid var(--line);border-radius:999px;padding:7px 12px}
 </style>
 <section class="view" id="v-home" aria-label="Home">
   <div class="dogcard">
-    <div class="hero"><div id="homeDog"></div><div><h2 id="dogTitle" style="font-size:24px"></h2><div id="stageLine" style="font-weight:600;color:var(--akd);font-size:14px"></div><div id="streak" class="muted small"></div></div></div>
+    <div class="hero"><div id="homeDog"></div><div><div style="display:flex;align-items:center;gap:10px"><h2 id="dogTitle" style="font-size:24px"></h2><button type="button" class="edit" id="editBtn" aria-label="Edit your Akita">Edit</button></div><div id="stageLine" style="font-weight:600;color:var(--akd);font-size:14px"></div><div id="growLine" class="small" style="margin:2px 0"></div><div id="streak" class="muted small"></div></div></div>
     <div class="stages" id="stages"></div>
+  </div>
+  <div class="dogcard">
+    <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><h2 style="font-size:19px">Wardrobe</h2><span class="muted small">Every 3-day streak unlocks one costume</span></div>
+    <div class="ward" id="ward"></div>
+  </div>
+  <div class="dogcard demo">
+    <div class="small" style="font-weight:600">Demo controls <span class="muted" style="font-weight:400">· simulate time passing for the video</span></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button class="btn2" id="nextDay">Next day →</button><button class="btn2" id="skipWeek">Skip a week →</button></div>
   </div>
   <div class="stats" id="stats" style="margin-bottom:14px"></div>
   <div class="dogcard">
     <h2 style="font-size:19px">Where you stand</h2>
     <div class="fig" id="map" role="img" aria-label="Opinion map: left to right is party lean, bottom to top is how accurately you read the other side"><svg id="mapSvg"></svg></div>
-    <p class="small" style="margin:0">Higher means your answers about the other side match what they actually say. Your own views are never scored. Other dots are illustrative.</p>
+    <p class="small" style="margin:0">Small face: where you placed yourself. Big face: where your answers put you. Left–right shows which party your guesses lean toward; height shows how often your guesses about the other side matched reality. Your own views are never scored. Other dots are illustrative.</p>
   </div>
   <p style="font-size:12px;font-weight:600;color:var(--mute);margin:0 0 8px">EVERY ANSWER COUNTS, WHEREVER YOU READ</p>
   <div class="chips"><span>Partner news sites</span><span>Browser extension</span><span>Share from any app</span></div>
@@ -152,10 +167,10 @@ button{font:inherit;cursor:pointer}button:focus-visible,a:focus-visible,input:fo
 .nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(460px,100%);display:grid;grid-template-columns:1fr 1fr;background:var(--card);border-top:1px solid var(--line);z-index:6}
 .nav button{min-height:60px;border:0;background:none;color:var(--mute);font-weight:600}.nav button[aria-current=page]{color:var(--akd)}
 .sheetbg{position:fixed;inset:0;background:rgba(20,16,12,.5);display:none;align-items:flex-end;justify-content:center;z-index:10}.sheetbg.on{display:flex}
-.sheet{width:min(460px,100%);background:var(--card);border-radius:20px 20px 0 0;padding:20px;display:grid;gap:14px;max-height:92vh;overflow:auto;animation:up .25s ease-out}
+.sheet{width:min(460px,100%);background:var(--card);border-radius:20px 20px 0 0;padding:20px;display:grid;gap:14px;max-height:92vh;overflow-y:auto;overflow-x:hidden;animation:up .25s ease-out}
 @keyframes up{from{transform:translateY(40px);opacity:0}}
 .tf{display:grid;grid-template-columns:1fr 1fr;gap:12px}.tf button{min-height:52px;border:1px solid var(--ink);border-radius:12px;background:var(--card);color:var(--ink);font-weight:600}
-.dots{display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:4px}.dots i{aspect-ratio:1;border-radius:50%;background:var(--line);animation:dotin .3s calc(var(--n)*8ms) both}.dots i.y{animation:dotin .3s calc(var(--n)*8ms) both,fill .45s calc(700ms + var(--k)*28ms) both}
+.dots{display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:4px;padding:4px;contain:paint}.dots i{aspect-ratio:1;border-radius:50%;background:var(--line);animation:dotin .3s calc(var(--n)*8ms) both}.dots i.y{animation:dotin .3s calc(var(--n)*8ms) both,fill .45s calc(700ms + var(--k)*28ms) both}
 @keyframes dotin{from{transform:scale(0);opacity:0}}
 @keyframes fill{0%{background:var(--line);transform:scale(1)}60%{background:var(--ak);transform:scale(1.45)}100%{background:var(--ak);transform:scale(1)}}
 .grew{background:var(--soft);color:var(--akd);border-radius:12px;padding:12px 14px;font-weight:600}
@@ -169,52 +184,91 @@ button{font:inherit;cursor:pointer}button:focus-visible,a:focus-visible,input:fo
 <script>
 {
 const ARTICLES=[
- {id:'a1',outlet:'The Liberty Wire',side:'About Democrats',head:'Democrats Are Trying to Steal the Next Election',dek:'Party insiders are already drawing up their playbook.',
+ {id:'a1',about:'D',outlet:'The Liberty Wire',side:'About Democrats',head:'Democrats Are Trying to Steal the Next Election',dek:'Party insiders are already drawing up their playbook.',
   p:['With the next election approaching, the stakes could not be higher, and the other side knows it.','{C} Voters need to understand what they are up against before it is too late.','Officials in several states are already preparing for close races and long counts.'],
   claim:'Make no mistake: Democrats will do whatever it takes to win, even overturn the vote.',
   q:"Most Democratic voters say it's OK to ignore an election result if their party loses.",truth:false,share:15,group:'Democratic voters',said:"said it's OK to ignore the result"},
- {id:'a2',outlet:'The Daily Ledger',side:'About Republicans',head:'Republicans Are Plotting to End Democracy',dek:'A warning about what the next four years could bring.',
+ {id:'a2',about:'R',outlet:'The Daily Ledger',side:'About Republicans',head:'Republicans Are Plotting to End Democracy',dek:'A warning about what the next four years could bring.',
   p:['The signs are everywhere, and they point in one direction.','{C} If voters stay home, they may not get another chance.','Advocates on both sides are urging people to check their registration early.'],
   claim:'Make no mistake: Republicans will do whatever it takes to hold power, even overturn the vote.',
   q:"Most Republican voters say it's OK to ignore an election result if their party loses.",truth:false,share:15,group:'Republican voters',said:"said it's OK to ignore the result"},
- {id:'a3',outlet:'Metro 24 News',side:'About Republicans',head:'The Right Wants to Silence Its Opponents',dek:'From campuses to town halls, the pressure is building.',
+ {id:'a3',about:'R',outlet:'Metro 24 News',side:'About Republicans',head:'The Right Wants to Silence Its Opponents',dek:'From campuses to town halls, the pressure is building.',
   p:['Free assembly has always been a cornerstone of American politics.','{C} Critics say the trend should alarm anyone who values open debate.','Local organizers report a busy season of rallies on both sides.'],
   claim:'Republicans want to shut down the other side’s rallies.',
   q:'Most Republican voters support banning Democratic rallies.',truth:false,share:12,group:'Republican voters',said:'said they support a ban'},
- {id:'a4',outlet:'The Liberty Wire',side:'About Democrats',head:'The Left Has Given Up on Fair Elections',dek:'Why trust in the system is collapsing.',
+ {id:'a4',about:'D',outlet:'The Liberty Wire',side:'About Democrats',head:'The Left Has Given Up on Fair Elections',dek:'Why trust in the system is collapsing.',
   p:['Every election season brings new fights over the rules.','{C} The question is what that means for the rest of us.','Election officials say they are hiring and training more poll workers this year.'],
   claim:'Democrats don’t care about fair elections anymore.',
   q:'Most Democratic voters say accepting election results matters, even when their side loses.',truth:true,share:84,group:'Democratic voters',said:'said accepting results matters'},
- {id:'a5',outlet:'The Daily Ledger',side:'About Republicans',head:'Is the GOP Done With Democracy?',dek:'A party at a crossroads.',
+ {id:'a5',about:'R',outlet:'The Daily Ledger',side:'About Republicans',head:'Is the GOP Done With Democracy?',dek:'A party at a crossroads.',
   p:['Political parties change, sometimes faster than voters expect.','{C} Some longtime members say they no longer recognize it.','Pollsters say voters on both sides rank democracy among their top concerns.'],
   claim:'Republicans have given up on democracy.',
   q:'Most Republican voters say accepting election results matters, even when their side loses.',truth:true,share:82,group:'Republican voters',said:'said accepting results matters'}
 ];
 const LEANS=[['Strong D',-3],['Lean D',-1.5],['Lean R',1.5],['Strong R',3],['Independent',0],['Rather not say',null]];
-const STAGES=[['Puppy','Barks at every post'],['The Pauser','Checks before barking'],['Watchdog','Guards the rules, not the party']];
+const STAGES=[['Puppy','Week 1 · barks at every post'],['The Pauser','Week 2 · checks before barking'],['Watchdog','Week 3+ · guards the rules, not the party']];
+const ITEMS=[{id:'bandana',type:'acc',name:'Bandana'},{id:'glasses',type:'acc',name:'Reading glasses'},{id:'cap',type:'acc',name:'Press cap'},{id:'scarf',type:'acc',name:'Scarf'}];
+const COLLARS={blue:'#1a3fa0',red:'#c8102e',green:'#1f8a4c',yellow:'#e0a21a',pink:'#e2709a',black:'#2b2b2b'};
 const K='second-look-demo-v1';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
-function fresh(){return{name:'',lean:null,leanSet:false,onboarded:false,answers:[],points:0,days:[]}}
-let S;try{S=JSON.parse(localStorage.getItem(K))||fresh()}catch(e){S=fresh()}
+const dstr=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const dparse=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+function fresh(){return{name:'',lean:null,leanSet:false,onboarded:false,answers:[],points:0,days:[],start:null,offset:0,unlocked:0,collar:'blue',acc:'none'}}
+let S;try{S=Object.assign(fresh(),JSON.parse(localStorage.getItem(K))||{})}catch(e){S=fresh()}
+const now=()=>new Date(Date.now()+(S.offset||0)*864e5);
+const today=()=>dstr(now());
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
-const stage=()=>S.answers.length>=6?2:S.answers.length>=3?1:0;
-const acc=()=>S.answers.length?S.answers.filter(a=>a.correct).length/S.answers.length:null;
+const daysSince=()=>S.start?Math.round((dparse(today())-dparse(S.start))/864e5):0;
+const stage=()=>{const d=daysSince(),n=S.answers.length;return d>=14&&n>=4?2:d>=7&&n>=2?1:0};
+function streak(){const set=new Set(S.days);let n=0,d=dparse(today());while(set.has(dstr(d))){n++;d=new Date(d.getFullYear(),d.getMonth(),d.getDate()-1)}return n}
+const MAPMIN=3;
 
+const O='#eaa776',C='#fffaf3',D='#5b3b2b',PK='#f2a0a8';
+const LN=`stroke="${D}" stroke-width="2.6" stroke-linejoin="round"`;
+function faceG(st){const r=st===0?4:3.2;
+  return `<polygon points="20,36 26,8 46,26" fill="${O}" ${LN}/><polygon points="80,36 74,8 54,26" fill="${O}" ${LN}/><polygon points="26,30 28,16 39,26" fill="${C}"/><polygon points="74,30 72,16 61,26" fill="${C}"/>
+  <ellipse cx="50" cy="52" rx="34" ry="29" fill="${O}" ${LN}/><ellipse cx="50" cy="62" rx="25" ry="17" fill="${C}"/><ellipse cx="34" cy="56" rx="11" ry="9" fill="${C}"/><ellipse cx="66" cy="56" rx="11" ry="9" fill="${C}"/><ellipse cx="38" cy="41" rx="4" ry="2.6" fill="${C}"/><ellipse cx="62" cy="41" rx="4" ry="2.6" fill="${C}"/>
+  <ellipse cx="29" cy="62" rx="4.5" ry="2.6" fill="${PK}" opacity=".6"/><ellipse cx="71" cy="62" rx="4.5" ry="2.6" fill="${PK}" opacity=".6"/>
+  <circle cx="38" cy="50" r="${r}" fill="${D}"/><circle cx="62" cy="50" r="${r}" fill="${D}"/>${st===0?'<circle cx="39.4" cy="48.6" r="1.3" fill="#fff"/><circle cx="63.4" cy="48.6" r="1.3" fill="#fff"/>':''}
+  <ellipse cx="50" cy="57" rx="4.4" ry="3.1" fill="${D}"/><path d="M43 62 Q46.5 66.5 50 62 Q53.5 66.5 57 62" stroke="${D}" stroke-width="2.2" fill="none" stroke-linecap="round"/>${st===2?`<path d="M47 64.5 Q50 71 53 64.5Z" fill="${PK}" stroke="${D}" stroke-width="1.4"/>`:''}`}
+function headAcc(a){
+  if(a==='glasses')return `<circle cx="38" cy="50" r="8" fill="#ffffff" fill-opacity=".2" stroke="${D}" stroke-width="2.4"/><circle cx="62" cy="50" r="8" fill="#ffffff" fill-opacity=".2" stroke="${D}" stroke-width="2.4"/><line x1="46" y1="49" x2="54" y2="49" stroke="${D}" stroke-width="2.4"/>`;
+  if(a==='cap')return `<path d="M27 31 Q50 4 73 31Z" fill="#2b3a55" ${LN}/><rect x="42" y="18" width="16" height="6" rx="1.5" fill="#fff"/><ellipse cx="50" cy="31" rx="27" ry="4.5" fill="#1d2738" ${LN}/>`;
+  return '';
+}
+function face(size,st){return `<svg viewBox="-4 -2 108 104" width="${size}" height="${size}" aria-hidden="true">${faceG(st)}${headAcc(S.acc)}</svg>`}
 function dog(size,st){
-  const collar=st>=1?'<path d="M28 76 Q50 88 72 76" stroke="#1a3fa0" stroke-width="5" fill="none" stroke-linecap="round"/>':'';
-  const tag=st>=2?'<circle cx="50" cy="86" r="6" fill="#f2c14e" stroke="#8a5a00" stroke-width="1.5"/>':'';
-  const eye=st===0?4.2:3.4;
-  return `<svg viewBox="0 0 100 100" width="${size}" height="${size}" aria-hidden="true"><polygon points="22,32 30,6 46,24" fill="#d9772e"/><polygon points="78,32 70,6 54,24" fill="#d9772e"/><polygon points="27,28 31,13 40,24" fill="#f3b98a"/><polygon points="73,28 69,13 60,24" fill="#f3b98a"/><ellipse cx="50" cy="52" rx="33" ry="30" fill="#d9772e"/><ellipse cx="50" cy="64" rx="22" ry="17" fill="#f7e9d3"/><ellipse cx="36" cy="44" rx="7" ry="5" fill="#f7e9d3"/><ellipse cx="64" cy="44" rx="7" ry="5" fill="#f7e9d3"/><circle cx="38" cy="48" r="${eye}" fill="#2a1a10"/><circle cx="62" cy="48" r="${eye}" fill="#2a1a10"/><ellipse cx="50" cy="60" rx="5" ry="3.6" fill="#2a1a10"/><path d="M44 68 Q50 73 56 68" stroke="#2a1a10" stroke-width="2" fill="none" stroke-linecap="round"/>${collar}${tag}</svg>`;
+  const P=[{hx:10,hy:8,hs:1,L:38,R:82,y:86},{hx:15,hy:4,hs:.9,L:40,R:80,y:76},{hx:2,hy:6,hs:1.04,L:34,R:74,y:90}][st];
+  const tail=(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${O}" ${LN}/><circle cx="${x}" cy="${y}" r="${r*.45}" fill="${C}"/>`;
+  const leg=(x,y,w,h)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${w/2}" fill="${C}" ${LN}/>`;
+  let b='';
+  if(st===0)b=tail(90,113,8)+`<ellipse cx="60" cy="113" rx="26" ry="21" fill="${O}" ${LN}/><ellipse cx="60" cy="116" rx="15" ry="15" fill="${C}"/>`+leg(47,117,10,16)+leg(63,117,10,16);
+  else if(st===1)b=tail(97,106,10)+`<circle cx="36" cy="124" r="12" fill="${O}" ${LN}/><circle cx="84" cy="124" r="12" fill="${O}" ${LN}/><ellipse cx="60" cy="106" rx="27" ry="28" fill="${O}" ${LN}/><ellipse cx="60" cy="101" rx="16" ry="23" fill="${C}"/>`+leg(47,104,10,31)+leg(63,104,10,31);
+  else{const F='#d9a070',paw=(x,y,f,r)=>`<g transform="rotate(${r} ${x+6} ${y})"><rect x="${x}" y="${y}" width="13" height="24" rx="6.5" fill="${f}" ${LN}/><rect x="${x+.5}" y="${y+13}" width="12" height="11" rx="6" fill="${C}"/><path d="M${x} ${y+17} Q${x} ${y+24} ${x+6.5} ${y+24} Q${x+13} ${y+24} ${x+13} ${y+17}" fill="none" ${LN}/></g>`;
+    b=`<path d="M124 92 Q132 70 140 64" stroke="${D}" stroke-width="15.5" fill="none" stroke-linecap="round"/><path d="M124 92 Q132 70 140 64" stroke="${O}" stroke-width="10.5" fill="none" stroke-linecap="round"/><circle cx="138" cy="58" r="12" fill="${O}" ${LN}/><circle cx="138" cy="58" r="5.5" fill="${C}"/>`
+    +paw(108,104,F,-8)+paw(64,104,F,8)
+    +`<ellipse cx="98" cy="100" rx="36" ry="22" fill="${O}" ${LN}/><ellipse cx="94" cy="111" rx="24" ry="8" fill="${C}"/><ellipse cx="62" cy="100" rx="17" ry="15" fill="${C}" ${LN}/>`
+    +paw(118,108,O,10)+paw(46,108,O,-10)}
+  const {L,R,y}=P,col=COLLARS[S.collar]||COLLARS.blue;
+  const mx=(L+R)/2;let neck=`<path d="M${L} ${y} Q${mx} ${y+10} ${R} ${y}" stroke="${col}" stroke-width="5" fill="none" stroke-linecap="round"/>`;
+  if(S.acc==='bandana')neck+=`<polygon points="${L+5},${y+4} ${R-5},${y+4} ${mx},${y+22}" fill="#d9434f" ${LN}/><circle cx="${mx-5}" cy="${y+9}" r="1.6" fill="#fff"/><circle cx="${mx+4}" cy="${y+12}" r="1.6" fill="#fff"/><circle cx="${mx}" cy="${y+16}" r="1.6" fill="#fff"/>`;
+  if(S.acc==='scarf')neck+=`<path d="M${L} ${y+1} Q${mx} ${y+12} ${R} ${y+1}" stroke="#7a62c4" stroke-width="9" fill="none" stroke-linecap="round"/><rect x="${R-14}" y="${y+3}" width="8" height="18" rx="3" fill="#7a62c4" transform="rotate(-14 ${R-10} ${y+3})"/>`;
+  if(st===2)neck+=`<path d="M${mx-5} ${y+6} L${mx+5} ${y+6} L${mx+5} ${y+12} Q${mx} ${y+18} ${mx-5} ${y+12}Z" fill="#f2c14e" stroke="${D}" stroke-width="1.4"/>`;
+  const bang=st===0?`<text x="102" y="22" font-size="20" font-weight="800" fill="#d9434f" font-family="Inter,sans-serif">!</text><text x="6" y="30" font-size="15" font-weight="800" fill="#d9434f" font-family="Inter,sans-serif" transform="rotate(-12 10 24)">!</text>`:'';
+  const hg=inner=>`<g transform="translate(${P.hx} ${P.hy}) scale(${P.hs})">${inner}</g>`;
+  const vw=st===2?158:124;return `<svg viewBox="-2 0 ${vw} 142" width="${Math.round(size*vw/142)}" height="${size}" aria-hidden="true">${b}${hg(faceG(st))}${neck}${hg(headAcc(S.acc))}${bang}</svg>`;
 }
 function toast(t){const el=$('toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('on'),2200)}
 function addPoints(n){S.points+=n;$('pts').textContent=S.points+' pts'}
 
 function visit(){
-  const d=today();if(S.days.includes(d))return;
-  S.days.push(d);addPoints(5);let msg='+5 for visiting today';
-  if(S.days.length%3===0){addPoints(30);msg='+35: visit streak bonus!'}
+  const d=today();if(!S.start)S.start=d;if(S.days.includes(d)){save();return}
+  const before=stage();S.days.push(d);addPoints(5);let msg='+5 for visiting today';
+  const st=streak();
+  if(st>0&&st%3===0){addPoints(30);
+    if(S.unlocked<ITEMS.length){const it=ITEMS[S.unlocked];S.unlocked++;msg=`3-day streak! +35 · Unlocked: ${it.name}`}else msg='3-day streak! +35'}
+  const after=stage();if(after>before)msg=`${S.name||'Kibo'} grew into ${STAGES[after][0]}!`;
   save();if(S.onboarded)toast(msg);
 }
 
@@ -239,7 +293,7 @@ function hero(k){
   return `<svg viewBox="0 0 400 220" role="img" aria-label="Illustration of a domed government building"><rect width="400" height="220" fill="${sky}"/><circle cx="330" cy="50" r="22" fill="#fff" opacity=".35"/><rect y="170" width="400" height="50" fill="${ground}"/><g fill="#f4f1ea"><rect x="110" y="120" width="180" height="50"/><rect x="95" y="112" width="210" height="10"/><rect x="150" y="92" width="100" height="22"/><path d="M160 92 Q200 30 240 92z"/><rect x="196" y="22" width="8" height="20"/>${[0,1,2,3,4,5,6,7].map(i=>`<rect x="${120+i*21}" y="126" width="8" height="40" fill="#d8d2c6"/>`).join('')}</g></svg>`;
 }
 function chrome(o,name){
-  const t=OUT[name];const d=new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'});
+  const t=OUT[name];const d=now().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'});
   const mast=t.k==='liberty'?`<i></i>${name.toUpperCase()}`:t.k==='metro'?`<i>M24</i>${name}`:name;
   return `<div class="site ${t.k}"><div class="util"><span>${d}</span><b>${t.k==='metro'?'Watch Live':'Subscribe'}</b></div><div class="mast">${mast}</div><div class="navs">${t.nav.map(n=>`<span>${n}</span>`).join('')}</div>${t.ticker?`<div class="ticker"><span>BREAKING</span><em>${t.ticker}</em></div>`:''}<div class="fake">Fictional outlet created for a class demo</div></div>`;
 }
@@ -275,7 +329,7 @@ function stopDwell(){clearInterval(dwellIv);dwellIv=null;if(obs){obs.disconnect(
 
 function quiz(){
   stopDwell();const a=cur;const prev=S.answers.find(x=>x.id===a.id);
-  $('sheet').innerHTML=`<div class="hero">${dog(56,stage())}<div><div style="font:700 20px 'Space Grotesk'">Pause before you paws!</div><div class="muted small">You paused on a claim about the other side.</div></div></div>
+  $('sheet').innerHTML=`<div class="hero">${dog(84,stage())}<div><div style="font:700 20px 'Space Grotesk'">Pause before you paws!</div><div class="muted small">You paused on a claim about the other side.</div></div></div>
   <div style="font-size:12px;font-weight:600;color:var(--mute)">TRUE OR FALSE?</div>
   <div style="font:600 21px/1.3 'Space Grotesk'">${a.q}</div>
   <div class="muted small">${prev?'Already answered: no points this time.':'+10 for answering · +10 if you’re right'}</div>
@@ -305,28 +359,57 @@ function answer(v){
 function closeSheet(){$('sheetbg').classList.remove('on')}
 
 function renderHome(){
-  const st=stage(),ac=acc(),name=S.name||'Kibo';
-  $('homeDog').innerHTML=dog(st===0?72:st===1?84:96,st);
+  const st=stage(),name=S.name||'Kibo',ds=daysSince(),n=S.answers.length,sk=streak();
+  $('homeDog').innerHTML=dog(st===0?100:st===1?118:136,st);
   $('dogTitle').textContent=name;
   $('stageLine').textContent=`Stage ${st+1} of 3 · ${STAGES[st][0]}`;
-  const left=3-(S.days.length%3);
-  $('streak').textContent=`${S.days.length} day${S.days.length===1?'':'s'} visited · streak bonus in ${left} day${left===1?'':'s'}`;
+  const pl=(k,w)=>k+' '+w+(k===1?'':'s');
+  let grow='Fully grown. A true watchdog for the rules.';
+  if(st<2){const nd=Math.max(0,(st===0?7:14)-ds),nl=Math.max(0,(st===0?2:4)-n);
+    grow=`Grows into ${STAGES[st+1][0]} ${nd?'in '+pl(nd,'day'):'once ready'}${nl?' · needs '+pl(nl,'more second look'):''}`}
+  $('growLine').textContent=grow;
+  $('streak').textContent=`Day ${ds+1} · ${pl(sk,'day')} in a row · next unlock in ${pl(3-(sk%3),'day')}`;
+  renderWard();
   $('stages').innerHTML=STAGES.map((s,i)=>`<div class="st ${i===st?'on':i<st?'past':''}"><b>${s[0]}</b>${s[1]}</div>`).join('');
-  $('stats').innerHTML=`<div><b>${S.answers.length}</b><span class="small muted">answered</span></div><div><b>${ac===null?'–':Math.round(ac*100)+'%'}</b><span class="small muted">accurate</span></div><div><b>${S.points}</b><span class="small muted">points</span></div>`;
+  const surprises=S.answers.filter(a=>!a.correct).length;
+  $('stats').innerHTML=`<div><b>${S.answers.length}</b><span class="small muted">second looks</span></div><div><b>${surprises}</b><span class="small muted">surprises found</span></div><div><b>${S.points}</b><span class="small muted">points</span></div>`;
   drawMap();
+}
+function openEdit(){
+  const sw=Object.entries(COLLARS).map(([k,c])=>`<button type="button" data-col="${k}" aria-label="${k} collar" aria-pressed="${S.collar===k}" style="background:${c}"></button>`).join('');
+  const ln=LEANS.map((l,i)=>`<button type="button" data-lean="${i}" aria-pressed="${S.leanSet&&S.lean===l[1]}">${l[0]}</button>`).join('');
+  $('sheet').innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center"><div style="font:700 20px 'Space Grotesk'">Edit your Akita</div><button class="btn2" data-close style="min-height:36px">Close</button></div>
+  <div style="display:flex;justify-content:center">${dog(130,stage())}</div>
+  <label for="editName" style="font-weight:600;font-size:14px">Name</label><input id="editName" type="text" maxlength="16" value="${esc(S.name||'Kibo')}" style="height:46px;border:1px solid var(--line);border-radius:12px;padding:0 12px;font-size:16px;background:var(--bg);color:var(--ink)">
+  <div style="font-weight:600;font-size:14px">Collar color</div><div class="sw">${sw}</div>
+  <div style="font-weight:600;font-size:14px">Where I'd place myself <span class="muted small" style="font-weight:400">(shown as the small face on your map)</span></div><div class="lean">${ln}</div>
+  <button class="btn" data-save>Save</button>`;
+  $('sheetbg').classList.add('on');
+}
+function renderWard(){
+  const all=[{id:'none',type:'acc',name:'No accessory',base:true},...ITEMS];
+  $('ward').innerHTML=all.map(it=>{const idx=ITEMS.indexOf(it),open=it.base||idx<S.unlocked;
+    const on=it.type==='collar'?S.collar===it.id:S.acc===it.id;
+    const icon=it.type==='collar'?`<i style="background:${it.color}"></i>`:it.id==='none'?'<i style="border:2px dashed var(--line)"></i>':`<i style="background:var(--ak)"></i>`;
+    return `<button type="button" data-item="${it.id}" data-type="${it.type}" aria-pressed="${on}" ${open?'':'disabled'}>${icon}${open?it.name:'Locked · streak '+(idx+1)}</button>`}).join('');
 }
 function drawMap(){
   const s=$('mapSvg'),W=s.clientWidth,H=s.clientHeight;if(!W)return;
   const X=l=>W*(0.5+(l===null?0:l)/3*0.38), Y=a=>H*0.86-(a===null?0.25:a)*H*0.62;
   let out=`<rect x="10" y="${H*0.08}" width="${W-20}" height="${H*0.2}" rx="10" fill="none" stroke="var(--ok)" stroke-width="1.5" stroke-dasharray="5 4"/><text x="${W/2}" y="${H*0.18+4}" text-anchor="middle" font-size="12" font-weight="600" fill="var(--ok)">Clear-view zone</text>`;
   out+=`<text x="10" y="16" font-size="11" font-weight="600" fill="var(--mute)">↑ Reads the other side accurately</text><text x="10" y="${H-8}" font-size="11" font-weight="600" fill="var(--dem)">← Leans Democratic</text><text x="${W-10}" y="${H-8}" text-anchor="end" font-size="11" font-weight="600" fill="var(--rep)">Leans Republican →</text>`;
-  for(let i=0;i<28;i++){const side=i%2?1:-1,r1=((i*37)%23)/23,r2=((i*53)%19)/19;
+  for(let i=0;i<28;i++){const side=i%2?1:-1,rnd=k=>{const x=Math.sin(i*12.9898+k*78.233)*43758.5453;return x-Math.floor(x)},r1=rnd(1),r2=rnd(2);
     out+=`<circle cx="${X(side*(1.2+r1*1.6))}" cy="${H*0.58+r2*H*0.26}" r="4.5" fill="${side<0?'var(--dem)':'var(--rep)'}" opacity=".35"/>`}
-  let run=0;const trail=S.answers.map((a,i)=>{run+=a.correct?1:0;return run/(i+1)});
-  const lx=X(S.lean);
-  if(trail.length>1){out+=`<polyline points="${[0.25,...trail].map(v=>lx+','+Y(v)).join(' ')}" fill="none" stroke="var(--ak)" stroke-width="2" stroke-dasharray="3 4"/>`}
-  const dy=Y(trail.length?trail[trail.length-1]:null);
-  out+=`<svg x="${lx-20}" y="${dy-22}" width="40" height="40" viewBox="0 0 100 100">${dog(100,stage()).replace(/^<svg[^>]*>/,'').replace(/<\/svg>$/,'')}</svg><text x="${lx+24}" y="${dy+4}" font-size="12" font-weight="700" fill="var(--akd)">${esc(S.name||'Kibo')} (you)</text>`;
+  if(S.answers.length<MAPMIN){
+    out+=`<rect x="${W/2-130}" y="${H*0.4}" width="260" height="46" rx="10" fill="var(--card)" stroke="var(--line)"/><text x="${W/2}" y="${H*0.4+20}" text-anchor="middle" font-size="13" font-weight="600" fill="var(--ink)">Take ${MAPMIN} second looks to place ${esc(S.name||'Kibo')}</text><text x="${W/2}" y="${H*0.4+36}" text-anchor="middle" font-size="12" fill="var(--mute)">${S.answers.length} of ${MAPMIN} so far</text>`;
+    s.innerHTML=out;return}
+  const self=S.lean===null?0:S.lean,K0=2;let run=0,sig=0;
+  const pts=S.answers.map((a,i)=>{run+=a.correct?1:0;const art=ARTICLES.find(x=>x.id===a.id);if(!a.correct&&art)sig+=art.about==='D'?3:-3;
+    return [X(Math.max(-3,Math.min(3,(self*K0+sig)/(K0+i+1)))),Y(run/(i+1))]});
+  const sx=X(self),sy=Y(null),[cx,cy]=pts[pts.length-1];
+  out+=`<polyline points="${[[sx,sy],...pts].map(p=>p.join(',')).join(' ')}" fill="none" stroke="var(--ak)" stroke-width="2" stroke-dasharray="3 4"/>`;
+  out+=`<svg x="${sx-14}" y="${sy-14}" width="28" height="28" viewBox="-4 -2 108 104" opacity=".75">${faceG(0)}</svg><text x="${sx}" y="${sy+26}" text-anchor="middle" font-size="11" font-weight="600" fill="var(--mute)">You said</text>`;
+  out+=`<svg x="${cx-21}" y="${cy-22}" width="42" height="42" viewBox="-4 -2 108 104">${faceG(stage())}${headAcc(S.acc)}</svg><text x="${cx+(cx>W*0.7?-26:26)}" y="${cy+4}" text-anchor="${cx>W*0.7?'end':'start'}" font-size="12" font-weight="700" fill="var(--akd)">${esc(S.name||'Kibo')} now</text>`;
   s.innerHTML=out;
 }
 const ro=new ResizeObserver(()=>{if($('v-home').classList.contains('on'))drawMap()});ro.observe($('map'));
@@ -341,9 +424,18 @@ $('back').addEventListener('click',()=>show('feed'));
 $('navRead').addEventListener('click',()=>show('feed'));
 $('navHome').addEventListener('click',()=>show('home'));
 $('sheet').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
+  if(t.dataset.col){const nm=$('editName').value;S.collar=t.dataset.col;save();openEdit();$('editName').value=nm;return}
+  if(t.dataset.lean!==undefined){S.lean=LEANS[+t.dataset.lean][1];S.leanSet=true;save();for(const b of $('sheet').querySelectorAll('[data-lean]'))b.setAttribute('aria-pressed',b===t);return}
+  if('save' in t.dataset){S.name=$('editName').value.trim()||'Kibo';save();closeSheet();renderHome();toast('Saved');return}
   if(t.dataset.v!==undefined)answer(t.dataset.v==='1');else if('close' in t.dataset)closeSheet();else if('home' in t.dataset){closeSheet();show('home')}});
 $('sheetbg').addEventListener('click',e=>{if(e.target===$('sheetbg'))closeSheet()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
+$('editBtn').addEventListener('click',openEdit);
+$('ward').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;
+  if(b.dataset.type==='collar')S.collar=b.dataset.item;else S.acc=b.dataset.item;save();renderHome()});
+const jump=n=>{S.offset=(S.offset||0)+n;visit();renderHome()};
+$('nextDay').addEventListener('click',()=>jump(1));
+$('skipWeek').addEventListener('click',()=>jump(7));
 let armed=false;
 $('reset').addEventListener('click',()=>{if(!armed){armed=true;$('reset').textContent='Tap again to erase your Akita and points';return}
   S=fresh();save();armed=false;$('reset').textContent='Reset demo data';$('pts').textContent='0 pts';visit();show('onboard')});
